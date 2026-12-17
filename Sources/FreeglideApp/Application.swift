@@ -10,7 +10,21 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hasReplied = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        Task { await controller.start() }
+        let showWindow = !Self.startedAtLogin
+        Task { await controller.start(showWindow: showWindow) }
+    }
+
+    /// The app is already running in the menu bar, so a new click on its icon opens the window.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        controller.showMainWindow()
+        return false
+    }
+
+    private static var startedAtLogin: Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventID == AEEventID(kAEOpenApplication) else { return false }
+        return event.paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue
+            == OSType(keyAELaunchedAsLogInItem)
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

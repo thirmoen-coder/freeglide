@@ -97,13 +97,14 @@ public final class AppController: ObservableObject {
     }
 
     /// The menu bar is already visible. Everything here is passive: no dialog, microphone, download or screen read.
-    public func start() async {
+    /// `showWindow` is false when macOS starts the app at login, so it stays quiet in the menu bar.
+    public func start(showWindow: Bool = false) async {
         guard !started else { return }
         started = true
         prepareSurfaces()
         await setup.refreshPermissions()
         applySetup()
-        if !setup.welcomed { openWelcome() }
+        if showWindow || !setup.welcomed { showMainWindow() }
         await setup.restoreSpeechModel()
         await setup.refreshModels()
         await setup.warmUp()
@@ -157,6 +158,11 @@ public final class AppController: ObservableObject {
     }
 
     // MARK: Windows
+
+    /// A click in the Dock or Finder must always show something. The menu bar icon alone is easy to miss.
+    public func showMainWindow() {
+        if setup.welcomed { openSettings(router.section) } else { openWelcome() }
+    }
 
     package func openSettings(_ section: SettingsSection = .general) {
         router.section = section
