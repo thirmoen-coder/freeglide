@@ -1,0 +1,9 @@
+.build/
+.build-*/
+build/
+*.xcodeproj/xcuserdata/
+.DS_Store
+DerivedData/
+Models/
+*.dmg
+.build-vendor/

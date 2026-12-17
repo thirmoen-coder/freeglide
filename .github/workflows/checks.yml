@@ -1,0 +1,70 @@
+# Build and checks on macOS arm64. No secrets, models, permissions or publishing.
+# The network is used only for the source and the pinned whisper.cpp archive, which is checked by
+# size and SHA-256. Real end-to-end trials need permissions and do not run here.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FREEGLIDE_SCRATCH_PATH: .build-ci
+
+jobs:
+  checks:
+    name: Build, checks and test bench
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show tools
+        run: |
+          sw_vers
+          uname -m
+          swift --version
+          xcrun --show-sdk-version
+
+      - name: Build without speech and without warnings
+        run: swift build --scratch-path "$FREEGLIDE_SCRATCH_PATH" -Xswiftc -warnings-as-errors
+
+      - name: Run all checks
+        run: Tools/test.sh
+
+      - name: Validate the test bench
+        run: |
+          Tools/Bench/bench.sh validate --out build/ci/bench
+          Tools/Bench/bench.sh export-tasks --out build/ci/bench/tasks.json
+          Tools/Bench/bench.sh scan build/ci/bench/report.json build/ci/bench/report.txt
+
+      - name: Build the app without speech (ad hoc, Hardened Runtime)
+        run: |
+          Tools/build.sh
+          codesign -dv build/*.app 2>&1 | grep -E 'flags=.*runtime'
+          Tools/Distribution/make-dmg.sh "$(find build -maxdepth 1 -name '*.app' -type d | head -n 1)" build/ci/app
+
+      - name: Build the app with speech
+        run: |
+          Tools/Speech/prepare.sh
+          FREEGLIDE_WITH_WHISPER=1 Tools/build.sh
+          otool -L build/*.app/Contents/MacOS/FreeglideApp | grep -F '@rpath/whisper.framework/'
+          codesign --verify --strict --deep build/*.app
+
+      - name: Package the test window and make a local DMG
+        run: |
+          Tools/Fixture/package.sh
+          app="$(find build/bench -maxdepth 1 -name '*.app' -type d | head -n 1)"
+          test -n "$app"
+          Tools/Distribution/make-dmg.sh "$app" build/ci/dist

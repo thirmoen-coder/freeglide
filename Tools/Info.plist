@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>nb</string>
+    <key>CFBundleDisplayName</key><string></string>
+    <key>CFBundleName</key><string></string>
+    <key>CFBundleIdentifier</key><string></string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleExecutable</key><string>FreeglideApp</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Mikrofonen brukes til å tolke talekommandoer lokalt mens du holder taletasten inne.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Kalenderen brukes når du ber om det, til å vise avtalene dine og lage nye avtaler du har godkjent. Freeglide sender ingenting selv, men ligger kalenderen i iCloud, Google eller Exchange, synkroniserer macOS den.</string>
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>Påminnelser brukes når du ber om det, til å lagre nye påminnelser og kontrollere at de ble lagret. Freeglide sender ingenting selv, men ligger listen i iCloud eller Exchange, synkroniserer macOS den.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Systemhendelser brukes bare når du ber om det, for eksempel til å slå mørk modus av eller på.</string>
+</dict>
+</plist>
