@@ -31,7 +31,8 @@ public final class AppController: ObservableObject {
     private var subscriptions = Set<AnyCancellable>()
     private var settingsWindow: NSWindow?
     private var welcomeWindow: NSWindow?
-    private var closingWelcome: AnyCancellable?
+    private var opening: [String: Task<Void, Never>] = [:]
+    private var closing: [String: AnyCancellable] = [:]
     private var started = false
 
     public convenience init(services: AppServices) {
@@ -166,32 +167,53 @@ public final class AppController: ObservableObject {
 
     package func openSettings(_ section: SettingsSection = .general) {
         router.section = section
-        let window = settingsWindow ?? makeWindow(AppStrings.settingsTitle, size: CGSize(width: 760, height: 560),
-                                                  resizable: true, SettingsView(app: self))
-        settingsWindow = window
-        present(window)
+        open(AppStrings.settingsTitle, \.settingsWindow) { app in
+            app.makeWindow(AppStrings.settingsTitle, size: CGSize(width: 760, height: 560),
+                           resizable: true, SettingsView(app: app))
+        }
     }
 
     package func openWelcome() {
-        let window = welcomeWindow ?? makeWindow(AppStrings.welcomeTitle, size: CGSize(width: 560, height: 560),
-                                                 resizable: false, WelcomeView(app: self, model: WelcomeModel()))
-        if welcomeWindow == nil {
-            // The close button skips the rest, exactly like Ferdig.
-            closingWelcome = NotificationCenter.default.publisher(for: NSWindow.willCloseNotification, object: window)
-                .sink { [weak self] _ in self?.welcomeClosed() }
+        open(AppStrings.welcomeTitle, \.welcomeWindow) { app in
+            app.makeWindow(AppStrings.welcomeTitle, size: CGSize(width: 560, height: 560),
+                           resizable: false, WelcomeView(app: app, model: WelcomeModel()))
         }
-        welcomeWindow = window
-        present(window)
     }
 
     package func closeWelcome() {
         if let welcomeWindow { welcomeWindow.close() } else { setup.finishWelcome() }
     }
 
-    private func welcomeClosed() {
-        closingWelcome = nil
-        welcomeWindow = nil
-        setup.finishWelcome()
+    /// macOS puts the windows of a menu bar app in the space of the app in front, even when that app is in
+    /// full screen. An ordinary app gets its windows on the desktop, but only those created after the change
+    /// has taken effect. So become ordinary first, wait, and then create the window.
+    private func open(_ key: String, _ slot: ReferenceWritableKeyPath<AppController, NSWindow?>,
+                      _ make: @escaping @MainActor (AppController) -> NSWindow) {
+        if let window = self[keyPath: slot] { return present(window) }
+        guard opening[key] == nil else { return }
+        let wasOrdinary = NSApplication.shared.activationPolicy() == .regular
+        NSApplication.shared.setActivationPolicy(.regular)
+        opening[key] = Task { [weak self] in
+            if !wasOrdinary { try? await Task.sleep(for: .milliseconds(300)) }
+            guard !Task.isCancelled, let self else { return }
+            opening[key] = nil
+            let window = make(self)
+            self[keyPath: slot] = window
+            closing[key] = NotificationCenter.default.publisher(for: NSWindow.willCloseNotification, object: window)
+                .sink { [weak self] _ in self?.closed(key, slot) }
+            present(window)
+        }
+    }
+
+    /// A closed window is let go, so the next one is created on the desktop again.
+    private func closed(_ key: String, _ slot: ReferenceWritableKeyPath<AppController, NSWindow?>) {
+        closing[key] = nil
+        self[keyPath: slot] = nil
+        // The close button skips the rest of the welcome, exactly like Ferdig.
+        if key == AppStrings.welcomeTitle { setup.finishWelcome() }
+        if settingsWindow == nil, welcomeWindow == nil, opening.isEmpty {
+            NSApplication.shared.setActivationPolicy(.accessory)
+        }
     }
 
     private func makeWindow(_ title: String, size: CGSize, resizable: Bool, _ view: some View) -> NSWindow {
