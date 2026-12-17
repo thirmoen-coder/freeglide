@@ -234,12 +234,14 @@ final class Bench {
     }
 
     init(_ sample: Sample = Sample(), timing: SessionTiming = Bench.steady, agent other: (any AgentService)? = nil,
-         access: [Permission: PermissionState] = CountingPermissions.all, ownPID: Int32 = 1) {
+         access: [Permission: PermissionState] = CountingPermissions.all, ownPID: Int32 = 1,
+         anywhere: @escaping @Sendable (String) -> Bool = { _ in false }) {
         self.sample = sample
         desktop = MovingDesktop(sample.screen)
         permissions = CountingPermissions(access)
-        let services = AppServices(agent: other ?? agent, desktop: desktop, speech: speech, hotkey: FakeSpeech(),
+        var services = AppServices(agent: other ?? agent, desktop: desktop, speech: speech, hotkey: FakeSpeech(),
                                    planner: FakePlanner([]), permissions: permissions, log: store, recipes: store)
+        services.worksAnywhere = anywhere
         model = SessionModel(services: services, surface: surface, marker: marker, announcer: surface,
                              names: AppNames(running: { _ in "Testappen" }, installed: { _ in "Kalkulator" }),
                              timing: timing, ownPID: ownPID)

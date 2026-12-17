@@ -1,4 +1,6 @@
+import Foundation
 import FreeglideCore
+import FreeglideSkills
 
 /// Norwegian commands in bokmål, nynorsk and common dialect forms, with a strict risk policy.
 /// Pure and synchronous: no network, no model and no state between calls.
@@ -18,6 +20,13 @@ public struct NorwegianLanguage: CommandLanguage {
 }
 
 extension NorwegianLanguage {
+    /// «Åpne Kalkulator», «åpne YouTube» and «demp lyden» do not depend on the window in front.
+    package func worksAnywhere(_ text: String) -> Bool {
+        if let request = try? skill(text, now: Date()) { return !request.skill.needsWindow }
+        if case .reflex(let step) = parse(text), case .openApp = step.action { return true }
+        return false
+    }
+
     public func choice(_ text: String) -> Int? {
         let words = text.lowercased().split(whereSeparator: \.isWhitespace)
         guard words.count == 2, words[0] == "nummer", words[1].allSatisfy({ $0.isLetter || $0.isNumber }) else {

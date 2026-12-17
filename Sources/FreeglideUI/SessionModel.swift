@@ -257,6 +257,7 @@ public final class SessionModel: ObservableObject {
             return
         }
         let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if lacksTarget(session, command) { return conclude(session, note(OwnWindow())) }
         session.stage = .running
         draft.text = ""
         gate.arm(session.stop)
@@ -291,9 +292,12 @@ public final class SessionModel: ObservableObject {
     }
 
     private func capture() async throws -> WindowBinding {
-        let binding = try await services.desktop.frontmost()
-        guard binding.pid != ownPID else { throw OwnWindow() }
-        return binding
+        try await services.desktop.frontmost()
+    }
+
+    /// With our own window in front, only commands that need no window can run.
+    private func lacksTarget(_ session: Session, _ text: String) -> Bool {
+        session.binding?.pid == ownPID && !AppStrings.isHelpRequest(text) && !services.worksAnywhere(text)
     }
 
     private struct OwnWindow: Error {}
@@ -347,6 +351,7 @@ public final class SessionModel: ObservableObject {
         do { session.binding = try await window.value }
         catch { return conclude(session, note(error)) }
         guard isLive(session) else { return }
+        if lacksTarget(session, words) { return conclude(session, note(OwnWindow())) }
         session.stage = .running
         present(OverlayState(.working(.routing), command: SafeText.label(words)))
         await run(session, text: words)

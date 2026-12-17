@@ -47,6 +47,8 @@ extension NorwegianLanguage: SkillLanguage {
         // instructions may never be smuggled into a lower-risk native request.
         let checked = command.lowercased().replacingOccurrences(of: "e-post", with: "epost")
         guard value.risk >= DangerScan(checked).level else { throw FreeglideError.ambiguous }
+        // A site is an exact name or address, so there is nothing for the model to choose.
+        if case .site = value { return SkillRequest(value, consultPlanner: false) }
         return SkillRequest(value, consultPlanner: indirect)
     }
 
@@ -75,7 +77,7 @@ private enum SkillGrammar {
                                      "legg", "gi", "flytt", "kopier", "svar", "søk", "hva", "summer",
                                      "sett", "slå", "åpne", "ta", "google", "påminn", "sjekk", "let",
                                      "skru", "øk", "senk", "reduser", "høyere", "lavere", "demp", "volum",
-                                     "volumet", "lyd", "lyden"]
+                                     "volumet", "lyd", "lyden", "gå", "opne", "open"]
     /// How far «skru opp lyden» and «skru ned lyden» move the volume, in percentage points.
     static let volumeStep = 10
     static func injection(_ text: String) -> Bool {
@@ -140,6 +142,11 @@ private enum SkillGrammar {
             return .weather(String(m.1))
         }
         if let search = try web(text) { return search }
+        // An app on this Mac wins over a site with the same name.
+        if let m = text.wholeMatch(of: /(?:åpne|opne|open|gå til|gå inn på|vis) (.+?)[.!]?/.ignoresCase()),
+           KnownApps.bundleID(for: String(m.1)) == nil, let site = Site(String(m.1)) {
+            return .site(site)
+        }
         if let m = text.wholeMatch(of: /hva er (-?[0-9]+(?:,[0-9]+)?) *(?:%|prosent) av (-?[0-9]+(?:,[0-9]+)?)/.ignoresCase()) {
             return .percent(try number(m.1), try number(m.2))
         }

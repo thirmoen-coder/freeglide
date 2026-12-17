@@ -21,6 +21,7 @@ Freeglide er et uavhengig prosjekt uten tilknytning til OpenAI.
 - Tale tolkes på Mac-en med NB-Whisper. Planlegging bruker Apples språkmodell på Mac-en. Ingen konto, API-nøkler eller telemetri.
 - Freeglide bruker nett bare når du ber om det:
   - Når du laster ned en talemodell. Filen kontrolleres mot en fast versjon og kontrollsum.
+  - Når du ber om et nettsted, for eksempel «åpne YouTube». Kjente nettsteder åpnes med en gang i nettleseren din. Andre adresser, for eksempel «åpne snl.no», viser først et gult kort.
   - Ved nettsøk, når du sier det tydelig, for eksempel «søk på nettet etter …» eller «finn været i Bergen». Søkeordene sendes da til DuckDuckGo, og stedsnavnet til yr.no, i nettleseren din. Du får se et gult kort med det som sendes, og ingenting sendes før du har sagt ja. Et vanlig «søk etter …» bruker søkefeltet i appen foran.
 - Avtaler og påminnelser lagres i standardkalenderen din på Mac-en. Freeglide sender ingenting selv, men ligger kalenderen i iCloud, Google eller Exchange, synkroniserer macOS den dit.
 - Appene du styrer, kan selv bruke nett, for eksempel når du sender en e-post du har godkjent.
@@ -99,7 +100,7 @@ Listen er den samme som under Hjelp i appen. Si eller skriv én kommando om gang
 | Område | Eksempler |
 |---|---|
 | Vinduet foran | «rull ned», «rull opp», «trykk Lagre», «trykk den andre Lagre», «velg fanen Generelt», «kryss av for Husk meg», «skriv hei i Søk», «neste fane», «lukk vinduet» |
-| Apper og menyer | «åpne Kalkulator», «bytt til Safari», «velg Ny i Fil-menyen» |
+| Apper og menyer | «åpne Kalkulator», «åpne YouTube», «bytt til Safari», «velg Ny i Fil-menyen» |
 | Kalender og påminnelser | «minn meg på tannlegen i morgen klokka ni», «hva har jeg i kalenderen i dag» |
 | Filer i hjemmemappen | «finn PDF-ene på skrivebordet», «flytt PDF-ene til mappen Arkiv» |
 | Mac-en | «sett volumet til 30 prosent», «skru opp lyden», «demp lyden», «slå på mørk modus», «ta et skjermbilde», «åpne innstillinger for lyd» |

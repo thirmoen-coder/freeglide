@@ -46,6 +46,8 @@ public struct AppServices: Sendable {
     package var approvalWait = ApprovalWait()
     /// Nil in tests that do not care. Settings then shows no skill rows.
     package var skillAccess: SkillAccessControl?
+    /// True for commands that do not depend on the window in front, such as «åpne YouTube».
+    package var worksAnywhere: @Sendable (String) -> Bool = { _ in false }
 
     public init(agent: any AgentService, desktop: any AccessibilityService, speech: any SpeechService,
                 hotkey: any HotkeySource, planner: any Planner, permissions: any PermissionService,
@@ -76,6 +78,7 @@ public struct AppServices: Sendable {
         services.speechModels = SpeechModelControl { try await speech.select($0) }
         services.approvalWait = wait
         services.skillAccess = .live
+        services.worksAnywhere = { NorwegianLanguage().worksAnywhere($0) }
         return services
     }
 }

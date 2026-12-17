@@ -191,7 +191,7 @@ public enum AppStrings {
     package static let targetHiddenDetail = "Derfor ble ingenting gjort. Gjør målet synlig og prøv igjen."
     package static let shortTap = "Hold tasten inne mens du snakker"
     package static let ownWindow = "Bytt til appen du vil styre"
-    package static let ownWindowDetail = "Vinduet til \(Brand.name) ligger foran nå."
+    package static let ownWindowDetail = "Kommandoen gjelder et vindu, og \(Brand.name) ligger foran nå."
     package static let noSpeech = "Jeg hørte ingen kommando"
     package static let noSpeechDetail = "Hold tasten inne, snakk og slipp. Du kan også skrive."
     package static let speechTooLong = "Opptaket ble for langt"
@@ -205,7 +205,7 @@ public enum AppStrings {
     package static let commandGroups: [(title: String, examples: [String])] = [
         ("Vinduet foran", ["rull ned", "rull opp", "trykk Lagre", "trykk den andre Lagre", "velg fanen Generelt",
                            "kryss av for Husk meg", "skriv hei i Søk", "neste fane", "lukk vinduet"]),
-        ("Apper og menyer", ["åpne Kalkulator", "bytt til Safari", "velg Ny i Fil-menyen"]),
+        ("Apper og menyer", ["åpne Kalkulator", "åpne YouTube", "bytt til Safari", "velg Ny i Fil-menyen"]),
         ("Kalender og påminnelser", ["minn meg på tannlegen i morgen klokka ni", "hva har jeg i kalenderen i dag"]),
         ("Filer i hjemmemappen", ["finn PDF-ene på skrivebordet", "flytt PDF-ene til mappen Arkiv"]),
         ("Mac-en", ["sett volumet til 30 prosent", "skru opp lyden", "demp lyden", "slå på mørk modus", "ta et skjermbilde",

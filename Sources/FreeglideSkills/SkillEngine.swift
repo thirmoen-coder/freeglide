@@ -87,6 +87,9 @@ package struct SkillEngine: Sendable {
             resolution = .draft(draft, one)
         case .weather(let place): resolution = .url(try Links.search(place, weather: true))
         case .search(let query): resolution = .url(try Links.search(query, weather: false))
+        case .site(let site):
+            guard let url = site.url else { throw FreeglideError.invalidCommand }
+            resolution = .url(url)
         case .settings(let panel): resolution = .url(try Links.settings(panel))
         // macOS has no public way to set the built-in display's brightness on Apple
         // Silicon. The request is understood and explained, but nothing is attempted.
@@ -133,7 +136,7 @@ package struct SkillEngine: Sendable {
             result = try SkillText.list(matches.map { $0.address + " · " + $0.subject })
         case let (.draft, .draft(draft, _)), let (.mail, .draft(draft, _)):
             result = try await host.compose(draft, permit: permit) ? SkillText.draftDone : SkillText.draftUnread
-        case let (.weather, .url(url)), let (.search, .url(url)), let (.settings, .url(url)):
+        case let (.weather, .url(url)), let (.search, .url(url)), let (.settings, .url(url)), let (.site, .url(url)):
             try await host.open(url, permit: permit)
             result = SkillText.opened(plan.skill, plan.preview)
         case let (.percent(percent, base), .direct):

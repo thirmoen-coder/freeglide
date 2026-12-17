@@ -128,15 +128,21 @@ import FreeglideUI
         try expect(await bench.runs() == 0)
         try expect(await bench.store.entries().isEmpty)
     }
-    await suite.check("Our own window and missing permission stop before the field opens") {
-        let own = Bench(ownPID: 42)
-        own.model.compose()
+    await suite.check("With our own window in front, opening something runs and a window command is explained") {
+        let own = Bench(ownPID: 42, anywhere: { $0 == "åpne YouTube" })
+        try await own.write("trykk Søk")
         try await own.until("the answer is shown") { own.note?.title == AppStrings.ownWindow }
+        try expect(await own.runs() == 0)
+        try await own.start("åpne YouTube")
+        try expect(await own.runs() == 1)
+        await own.agent.end(.cancelled)
+    }
+    await suite.check("A missing permission stops before the field opens") {
         let denied = Bench()
         await denied.desktop.bring(.failure(.permissionDenied))
         denied.model.compose()
         try await denied.until("the answer is shown") { denied.note?.remedy == .permissions }
-        for bench in [own, denied] {
+        for bench in [denied] {
             try expect(!bench.surface.states.contains { $0.takesKeyboard })
             try expect(await bench.runs() == 0)
         }

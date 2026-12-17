@@ -1,7 +1,7 @@
 import Foundation
 import FreeglideCore
 
-/// There are no arbitrary URLs, code, formulas, destinations outside the home, or send operations.
+/// The only web addresses are a fixed search, a listed site or a plain host name. There are no code, formulas, destinations outside the home, or send operations.
 package enum Skill: Sendable, Equatable {
     case appointment(CalendarKind, title: String, at: Date)
     case agenda(DateInterval)
@@ -9,6 +9,7 @@ package enum Skill: Sendable, Equatable {
     case mail(sender: String, reply: String?)
     case draft(Draft)
     case weather(String), search(String)
+    case site(Site)
     case sum([Decimal]), percent(Decimal, Decimal), column(Int)
     case volume(Int), brightness(Int), darkMode(Bool), settings(Panel), screenshot
     /// Up or down by this many percentage points, as in «skru opp lyden».
@@ -22,10 +23,14 @@ package enum Skill: Sendable, Equatable {
         switch self {
         case .files(.trash, _): .red
         case .files(.find, _), .mail(_, nil): .green
+        case .site(let site): site.isKnown ? .green : .yellow
         case .appointment, .files, .draft, .mail, .darkMode, .weather, .search: .yellow
         default: .green
         }
     }
+
+    /// Only a spreadsheet column is read from the window in front. The rest works from anywhere.
+    package var needsWindow: Bool { if case .column = self { true } else { false } }
 
     package var readOnly: Bool {
         switch self {
@@ -43,6 +48,7 @@ package enum Skill: Sendable, Equatable {
         case .mail, .draft: "mailDraftOrLookup"
         case .weather: "weather"
         case .search: "search"
+        case .site: "website"
         case .sum, .percent: "calculate"
         case .column: "readColumn"
         case .volume, .volumeStep, .mute: "volume"

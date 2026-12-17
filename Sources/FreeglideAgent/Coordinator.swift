@@ -232,7 +232,7 @@ public actor Coordinator: AgentService {
             try await session.emit(.phase(.observing))
             let current = binding
             // A closed menu is not part of the window. A menu step reads its named path as well.
-            let menuStep = route == .think ? nil : Self.menu(steps[index])
+            let menuStep = route == .think ? nil : Self.menu(steps[index]) ?? Self.unread(current)
             let screen: ScreenSnapshot
             if let first = firstScreen, menuStep == nil { screen = first; firstScreen = nil }
             else {
@@ -349,7 +349,7 @@ public actor Coordinator: AgentService {
         try await session.emit(.phase(.observing))
         let observe: @Sendable () async throws -> ScreenSnapshot = { [desktop] in
             try session.check()
-            let screen = try await desktop.snapshot(for: command.binding)
+            let screen = try await desktop.snapshot(for: command.binding, toward: Self.unread(command.binding))
             guard screen.binding == command.binding, screen.observedAt <= .now,
                   screen.observedAt + .seconds(15) > .now else { throw FreeglideError.staleTarget }
             try parser.validateSkill(request, on: screen)
@@ -413,6 +413,13 @@ public actor Coordinator: AgentService {
         try await session.emit(.verified(.confirmed))
         try await session.emit(.answer(answer))
         return .completed(steps: 1)
+    }
+
+    /// This app never reads its own window. It only confirms that it is in front, which is all that
+    /// opening something else needs. Commands that need a window are turned away before they get here.
+    private static func unread(_ binding: WindowBinding) -> PlanStep? {
+        guard binding.pid == ProcessInfo.processInfo.processIdentifier else { return nil }
+        return PlanStep(.openApp(bundleID: binding.bundleID), expecting: .frontmost(bundleID: binding.bundleID))
     }
 
     private static func menu(_ step: PlanStep) -> PlanStep? {

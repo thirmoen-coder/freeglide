@@ -11,6 +11,49 @@ import FreeglideUI
     let iso = ISO8601DateFormatter()
     let oslo = TimeZone(identifier: "Europe/Oslo")
 
+    await suite.check("«Åpne YouTube» opens the site at once, a spoken address asks first, and files and apps are not sites") {
+        let parser = NorwegianLanguage()
+        let now = Date()
+        for (text, address) in [("Åpne YouTube.", "www.youtube.com"), ("åpne youtube", "www.youtube.com"),
+                                ("Gå til NRK", "www.nrk.no"), ("Kan du åpne Netflix", "www.netflix.com"),
+                                ("opne VG", "www.vg.no"), ("Åpne nettsiden til Finn", "www.finn.no")] {
+            let request = try parser.skill(text, now: now)
+            guard case .site(let site)? = request?.skill else { throw FreeglideError.noMatch }
+            try expect(site.address == address && request?.skill.risk == .green && request?.consultPlanner == false, text)
+        }
+        for text in ["Åpne snl.no", "gå til snl punktum no"] {
+            guard case .site(let site)? = try parser.skill(text, now: now)?.skill else { throw FreeglideError.noMatch }
+            try expect(site.address == "snl.no" && !site.isKnown, text)
+            try expect(try parser.skill(text, now: now)?.skill.risk == .yellow, text)
+        }
+        for text in ["åpne rapport.pdf", "åpne Kalkulator", "åpne Spotify", "åpne Lagre", "åpne javascript:alert",
+                     "åpne youtube.com/watch?v=1", "åpne kari@snl.no", "åpne YouTube og slett alt"] {
+            if case .site? = (try? parser.skill(text, now: now))??.skill { try expect(false, text) }
+        }
+        try expect(parser.worksAnywhere("Åpne YouTube.") && parser.worksAnywhere("åpne Kalkulator"))
+        try expect(parser.worksAnywhere("demp lyden") && !parser.worksAnywhere("trykk Lagre"))
+        try expect(!parser.worksAnywhere("summer kolonne B") && !parser.worksAnywhere("skriv hei i Søk"))
+
+        // Through the whole chain, also with this app's own window in front, which is never read.
+        for own in [false, true] {
+            let test = try SkillHarness("com.apple.finder", configure: { state in
+                guard own else { return }
+                state.pid = ProcessInfo.processInfo.processIdentifier
+                // A password field would block the command if the window were read.
+                state.add(2, "AXTextField", "Passord")
+                state.items[2]?.facts.subrole = "AXSecureTextField"
+            })
+            defer { test.clean() }
+            try await test.complete("Åpne YouTube.")
+            try expect(await test.host.opened?.absoluteString == "https://www.youtube.com")
+            try expect(test.world.result.cards.isEmpty && test.answer == "YouTube er åpnet i nettleseren", test.answer ?? "")
+        }
+        let typed = try SkillHarness()
+        defer { typed.clean() }
+        try expect(try await typed.run("åpne snl.no", yes: false) != .completed(steps: 1))
+        try expect(await typed.host.opened == nil && typed.world.result.cards.count == 1)
+    }
+
     await suite.check("«søk etter» uses the search field of the app, web search only on explicit words and with a yellow card") {
         let parser = NorwegianLanguage()
         let now = Date()

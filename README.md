@@ -27,6 +27,7 @@ The commands and the interface are in Norwegian. The source code and documentati
 - Speech is transcribed on the Mac with NB-Whisper. Planning uses Apple's on-device language model. No account, API keys or telemetry.
 - Freeglide uses the network only when you ask for it:
   - When you download a speech model. The file is checked against a fixed version and checksum.
+  - When you ask for a web page, such as «åpne YouTube». Well-known sites open at once in your browser. Other addresses, such as «åpne snl.no», show a yellow card first.
   - For a web search, when you say so clearly, such as «søk på nettet etter …» or «finn været i Bergen». The search words go to DuckDuckGo and the place name to yr.no, in your browser. A yellow card shows what will be sent, and nothing is sent before you say yes.
 - Events and reminders are saved in your default calendar. Freeglide sends nothing itself, but if the calendar lives in iCloud, Google or Exchange, macOS syncs it there.
 - The apps you control may use the network themselves, for example when you send an email you approved.
@@ -82,7 +83,7 @@ One command at a time. The name of a button must be said as it appears in the wi
 | Area | Examples |
 |---|---|
 | The window in front | «rull ned» (scroll down), «rull opp» (scroll up), «trykk Lagre» (press Save), «trykk den andre Lagre» (press the second Save), «velg fanen Generelt» (choose the General tab), «kryss av for Husk meg» (tick Remember me), «skriv hei i Søk» (write hi in Search), «neste fane» (next tab), «lukk vinduet» (close the window) |
-| Apps and menus | «åpne Kalkulator» (open Calculator), «bytt til Safari» (switch to Safari), «velg Ny i Fil-menyen» (choose New in the File menu) |
+| Apps and menus | «åpne Kalkulator» (open Calculator), «åpne YouTube» (open YouTube in the browser), «bytt til Safari» (switch to Safari), «velg Ny i Fil-menyen» (choose New in the File menu) |
 | Calendar and reminders | «minn meg på tannlegen i morgen klokka ni» (remind me of the dentist tomorrow at nine), «hva har jeg i kalenderen i dag» (what is in my calendar today) |
 | Files in the home folder | «finn PDF-ene på skrivebordet» (find the PDFs on the desktop), «flytt PDF-ene til mappen Arkiv» (move the PDFs to the folder Arkiv) |
 | The Mac | «sett volumet til 30 prosent» (set the volume to 30 percent), «skru opp lyden» (turn the sound up), «demp lyden» (mute), «slå på mørk modus» (turn on dark mode), «ta et skjermbilde» (take a screenshot), «åpne innstillinger for lyd» (open sound settings) |

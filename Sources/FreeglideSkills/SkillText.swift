@@ -52,6 +52,7 @@ package enum SkillText {
     static func captured(_ name: String) -> String { "Lagret på skrivebordet · \(name)" }
     static func opened(_ skill: Skill, _ preview: SkillPreview) -> String {
         if case .settings = skill { return "Systeminnstillinger er åpnet · ba om \(preview.target)" }
+        if case .site = skill { return "\(preview.target) er åpnet i nettleseren" }
         return "Sendte søket til nettleseren · \(preview.app) · \(preview.target)"
     }
     static func filesDone(_ batch: FileBatch) -> String {
@@ -142,6 +143,9 @@ package enum SkillText {
             return .init(risk, "Yr", "Åpne været på yr.no?", place, "Stedsnavnet sendes til yr.no i nettleseren.")
         case let (.search(query), _):
             return .init(risk, "DuckDuckGo", "Søke på nettet?", query, "Søket sendes til DuckDuckGo i nettleseren.")
+        case let (.site(site), _):
+            return .init(risk, "Nettleseren", site.isKnown ? "Åpne nettstedet" : "Åpne nettstedet?", site.name,
+                         "Åpner https://\(site.address)")
         case (.sum, _), (.percent, _): return .init(risk, "Freeglide", "Regn ut", "Tall", "Vis svaret")
         case let (.column(index), _):
             return .init(risk, "Regneark", "Summer kolonne", String(UnicodeScalar(UInt8(65 + index))), "Les bare tall")
