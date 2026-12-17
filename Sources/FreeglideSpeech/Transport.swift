@@ -105,10 +105,10 @@ private final class Receiver: NSObject, URLSessionDataDelegate {
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        let (continuation, failure) = state.withLock {
-            $0.completed = true
-            defer { $0.continuation = nil }
-            return ($0.continuation, $0.error)
+        let (continuation, failure) = state.withLock { current in
+            current.completed = true
+            defer { current.continuation = nil }
+            return (current.continuation, current.error)
         }
         if let failure { continuation?.resume(throwing: failure) }
         else if let error {

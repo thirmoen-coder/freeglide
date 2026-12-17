@@ -37,7 +37,7 @@ struct Microphone: RecordingInput {
             buffer, _ in tap.feed(buffer)
         }
         let recording = MicrophoneRecording(engine: engine, conversion: tap)
-        do { try engine.start() }
+        do { try recording.start() }
         catch {
             recording.close()
             throw FreeglideError.unavailable
@@ -55,6 +55,12 @@ private final class MicrophoneRecording: Recording {
         self.conversion = conversion
     }
     deinit { close() }
+    func start() throws {
+        try engine.withLock { active in
+            guard let active else { throw FreeglideError.unavailable }
+            try active.start()
+        }
+    }
     func close() {
         engine.withLock { active in
             guard let value = active else { return }
